@@ -921,6 +921,27 @@ class PhoneConf(BaseModel):
     notify_down: bool | None = Field(None, alias="down")
 
 
+class PoConf(BaseModel):
+    key: str
+    prio: int
+    prio_up: int
+
+    @classmethod
+    def load(cls, data: Any) -> PoConf:
+        parts = data.split("|")
+        if len(parts) == 2:
+            # Before v1.4.0 the Pushover integration did not support
+            # different priorities for "down" and "up" events. Both types
+            # of events used the same priority.
+            return cls.model_validate(
+                {"key": parts[0], "prio": parts[1], "prio_up": parts[1]}
+            )
+
+        return cls.model_validate(
+            {"key": parts[0], "prio": parts[1], "prio_up": parts[2]}
+        )
+
+
 class EmailConf(BaseModel):
     value: str
     notify_up: bool = Field(alias="up")
@@ -1058,6 +1079,7 @@ class Channel(models.Model):
             "gotify",
             "group",
             "ntfy",
+            "po",
             "shell",
             "signal",
             "sms",
@@ -1299,6 +1321,11 @@ class Channel(models.Model):
         return PhoneConf.model_validate_json(self.value)
 
     @property
+    def po(self) -> PoConf:
+        assert self.kind == "po"
+        return PoConf.load(self.value)
+
+    @property
     def trello(self) -> TrelloConf:
         assert self.kind == "trello"
         return TrelloConf.model_validate_json(self.value, strict=True)
@@ -1484,7 +1511,7 @@ class TokenBucket(models.Model):
     @staticmethod
     def authorize_login_email(email: str) -> bool:
         # remove dots and alias:
-        mailbox, domain = email.split("@")
+        mailbox, domain = email.rsplit("@", maxsplit=1)
         mailbox = mailbox.replace(".", "")
         mailbox = mailbox.split("+")[0]
         email = mailbox + "@" + domain

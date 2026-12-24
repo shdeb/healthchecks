@@ -1,6 +1,15 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## v5.2-dev - Unreleased
+
+### Improvements
+- Add ability to edit existing Pushover integrations
+
+### Bug Fixes
+- Fix the rate limiting of logins where the email address contains multiple "@" symbols
+- Fix hc.lib.emails to replace line breaks and carriage returns in email subject
+
 ## v5.1 - 2026-12-14
 
 ### Improvements
