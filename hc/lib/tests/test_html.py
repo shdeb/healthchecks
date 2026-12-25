@@ -40,3 +40,12 @@ class ExtractSignalTestCase(TestCase):
         text, styles = extract_signal_styles("<b>5 &lt; 10</b>")
         self.assertEqual(text, "5 < 10")
         self.assertEqual(styles, ["0:6:BOLD"])
+
+    def test_emoji_or_multi_byte_char_works(self) -> None:
+        text, styles = extract_signal_styles("😀<b>hi</b>")
+        self.assertEqual(text, "😀hi")
+        self.assertEqual(styles, ["2:2:BOLD"])
+        # stress test
+        text, styles = extract_signal_styles("Hi 👨‍👩‍👧‍👦<b>!</b> from <b>ʜc.ɪō</b>")
+        self.assertEqual(text, "Hi 👨\u200d👩\u200d👧\u200d👦! from ʜc.ɪō")
+        self.assertEqual(styles, ["14:1:BOLD", "21:5:BOLD"])
